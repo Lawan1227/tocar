@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tocar">
+  <rect width="512" height="512" rx="108" fill="#0B0D10"/>
+  <rect x="28" y="28" width="456" height="456" rx="84" fill="#13171D" stroke="#28303B" stroke-width="6"/>
+  <g fill="#F4F6F8">
+    <rect x="122" y="216" width="24" height="80" rx="12" opacity="0.65"/>
+    <rect x="172" y="172" width="24" height="168" rx="12" opacity="0.82"/>
+    <rect x="222" y="136" width="24" height="240" rx="12"/>
+    <rect x="322" y="176" width="24" height="160" rx="12" opacity="0.82"/>
+    <rect x="372" y="220" width="24" height="72" rx="12" opacity="0.65"/>
+  </g>
+  <rect x="270" y="104" width="28" height="304" rx="14" fill="#F59E0B"/>
+  <circle cx="284" cy="436" r="10" fill="#F59E0B"/>
+</svg>

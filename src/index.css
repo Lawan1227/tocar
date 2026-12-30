@@ -1,0 +1,138 @@
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --surface: #13171d;
+  --surface-elevated: #1c222b;
+  --surface-hover: #232a35;
+  --border: #28303b;
+  --border-strong: #394454;
+  --ink: #f4f6f8;
+  --ink-muted: #9aa5b4;
+  --ink-subtle: #6b7685;
+  --accent: #f59e0b;
+  --accent-ink: #0b0d10;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --ok: #10b981;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --blow: #38bdf8;
+  --blow-soft: rgba(56, 189, 248, 0.14);
+  --draw: #f59e0b;
+  --draw-soft: rgba(245, 158, 11, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --err: #fb7185;
+  --err-soft: rgba(251, 113, 133, 0.14);
+  --meter-track: #1f2630;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-elevated: #eceae3;
+  --surface-hover: #e2dfd6;
+  --border: #d8d4c9;
+  --border-strong: #bdb7a8;
+  --ink: #11151c;
+  --ink-muted: #4b5563;
+  --ink-subtle: #6b7280;
+  --accent: #b45309;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(180, 83, 9, 0.11);
+  --ok: #047857;
+  --ok-soft: rgba(4, 120, 87, 0.11);
+  --blow: #0369a1;
+  --blow-soft: rgba(3, 105, 161, 0.11);
+  --draw: #b45309;
+  --draw-soft: rgba(180, 83, 9, 0.11);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.12);
+  --err: #be123c;
+  --err-soft: rgba(190, 18, 60, 0.11);
+  --meter-track: #e4e1d8;
+}
+
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-blow: var(--blow);
+  --color-draw: var(--draw);
+  --color-err: var(--err);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  select {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.studio-subpanel {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Botões acessíveis com área de toque confortável no Android */
+.tap-target {
+  min-height: 44px;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.onset-flash {
+  animation: pulse-ring 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onset-flash {
+    animation: none;
+  }
+}
