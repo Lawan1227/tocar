@@ -104,6 +104,22 @@ export function useSettings() {
     [patchSettings],
   )
 
+  const setDailyGoalMinutes = useCallback(
+    (dailyGoalMinutes: number) => {
+      void patchSettings({ dailyGoalMinutes })
+    },
+    [patchSettings],
+  )
+
+  const reloadSettings = useCallback(() => {
+    getOrCreateSettings()
+      .then((stored) => {
+        setSettings(stored)
+        applyThemeToDocument(stored.theme)
+      })
+      .catch(() => {})
+  }, [])
+
   return {
     settings,
     loaded,
@@ -112,5 +128,7 @@ export function useSettings() {
     setStrictness,
     setInstrument,
     saveNoiseCalibration,
+    setDailyGoalMinutes,
+    reloadSettings,
   }
 }

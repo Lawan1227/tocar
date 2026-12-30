@@ -1,23 +1,41 @@
 # Tocar
 
-PWA **100% offline-first** em **React, TypeScript, Vite e Tailwind CSS** para estudar **gaita diatônica de 10 furos em Dó (afinação Richter)** e **violão de nylon para destro (afinação padrão E-A-D-G-B-e)**, do zero ao avançado — **sem chat e sem IA**.
+PWA **100% offline-first** em **React, TypeScript, Vite e Tailwind CSS** para ensinar **gaita diatônica de 10 furos em Dó (afinação Richter)** e **violão de nylon para destro (afinação padrão E-A-D-G-B-e)**, do zero ao avançado — **sem chat e sem IA**.
 
-> **Status atual:** **Fase 1 concluída** (Motor de detecção de áudio + PWA base + workflow HTTPS para GitHub Pages).  
-> As próximas fases (Afinador/Metrônomo, Trilha de Lições, Músicas e Progresso/Backup JSON/Obsidian) só começam após a validação real desta fase.
+> **Status:** **Fases 1, 2, 3, 4 e 5 concluídas** e publicadas via HTTPS no GitHub Pages:  
+> **`https://lawan1227.github.io/tocar/`**
 
 ---
 
-## Arquitetura da Fase 1
+## O que está incluído
 
-- **Captura de áudio bruta (`Web Audio API`):** `echoCancellation: false`, `noiseSuppression: false` e `autoGainControl: false` em `src/audio/microphone.ts`.
-- **Detecção de pitch monofônico (`src/audio/pitchDetector.ts`):** `pitchy` (McLeod Pitch Method) ajustado de `E2 (~82 Hz)` até `C7 (~2093 Hz)`, com filtro passa-alta, verificação sub-harmônica para evitar que o 2º harmônico do bordão `E2` seja lido uma oitava acima, guarda temporal contra saltos de oitava e suavização mediana + EMA que preserva bends progressivos.
-- **Mapa completo da gaita em Dó (`src/music/harmonica.ts`):** 32 posições (sopradas, aspiradas, draw bends nos furos `1, 2, 3, 4, 6` e blow bends nos furos `8, 9, 10`) e tratamento contextual da equivalência `2↓ / 3↑` (`G4`).
-- **Violão de nylon para destro (`src/music/guitar.ts`, `src/music/chords.ts`):** diagramas orientados para destro (`6ª E` à esquerda → `1ª e` à direita), conferência confiável **corda por corda** (`src/audio/arpeggioChecker.ts`) e reconhecimento de acorde inteiro apenas como **modo experimental** via chromagrama FFT (`src/audio/chordDetector.ts`), com nível de confiança e aviso claro quando houver incerteza.
-- **Rigor manual:** **Fácil** (`±35 cents · ±160 ms`, padrão para iniciantes), **Normal** (`±20 cents · ±100 ms`) e **Preciso** (`±10 cents · ±60 ms`).
-- **Detecção rítmica (onsets):** fluxo espectral retificado + incremento log-RMS com limiar adaptativo (`src/audio/onsetDetector.ts`).
-- **Calibração de ruído ambiente:** medição rápida de 2,5s (mediana/p90 RMS) que ajusta o noise gate automaticamente (`src/audio/noiseCalibration.ts`).
-- **Persistência local (`src/db/tocarDb.ts`):** IndexedDB via **Dexie.js** já estruturado para as Fases 2–5.
-- **100% offline:** fontes (`DM Sans Variable` e `JetBrains Mono Variable`) empacotadas localmente via `@fontsource-variable/*`, ícones locais, Service Worker e manifesto via `vite-plugin-pwa`.
+### Fase 1 — Motor de Detecção de Áudio + PWA Base + Deploy HTTPS
+- Captura bruta via Web Audio API (`echoCancellation: false`, `noiseSuppression: false`, `autoGainControl: false`).
+- Detecção monofônica com `pitchy` (MPM) de `E2 (~82 Hz)` até `C7 (~2093 Hz)`, filtro passa-alta, verificação sub-harmônica para bordões de violão de nylon, guarda temporal contra saltos de oitava e suavização mediana + EMA preservando bends.
+- Mapa Richter completo da **gaita em Dó** (32 posições, 12 bends) com equivalência contextual `2↓ / 3↑` (`G4`), tablatura internacional (`+4`, `-4`, `-4'`), barra visual dos 10 furos e nome da nota (`C5 / Dó`).
+- **Violão de nylon para destro:** diagramas SVG orientados para destro (`6ª E` → `1ª e`), conferência confiável **corda por corda** e modo **experimental** de acorde inteiro via chromagrama FFT com confiança e aviso claro de incerteza.
+- Rigor manual **Fácil / Normal / Preciso** (iniciando em **Fácil**), calibração de ruído ambiente (2,5s RMS) e detecção rítmica de ataques (`onsets`).
+- Fontes (`DM Sans Variable` e `JetBrains Mono Variable`), ícones e Service Worker 100% locais.
+
+### Fase 2 — Afinador e Metrônomo
+- **Afinador** com modos Cromático, Violão (corda por corda, áudio de referência sintetizado e marcação de cordas afinadas) e Gaita em Dó (afinação e bends).
+- **Metrônomo** de baixa latência via Web Audio lookahead scheduler (`30–240 BPM`, compassos `2/4`, `3/4`, `4/4`, `6/8`, acentuação do 1º tempo, colcheias e **Tap Tempo**).
+
+### Fase 3 — Teste de Nível e Trilha de Lições (0 → Avançado)
+- **Teste de nível independente** por instrumento com opção direta **"Estou começando do zero"** ou avaliação prática no microfone.
+- **8 lições de Gaita em Dó:** postura/respiração, notas limpas, escala de Dó maior, ritmo e equivalência `2↓ vs 3↑`, pentatônica/blues em Sol (2ª posição), bends de meio tom, bends de 1/1,5 tom + blow bend e improviso guiado sobre base **Blues 12 compassos em Sol** sintetizada offline.
+- **8 lições de Violão Nylon (destro):** postura e cordas soltas, primeiros acordes (`Em`, `Am`, `E`), acordes fundamentais (`C`, `G`, `D`, `A`), trocas com pulso, **batida de MPB** e **batida de Sertanejo** (setas `↓ ↑` sincronizadas ao metrônomo + detecção rítmica no microfone), dedilhado `p-i-m-a` e pestana (`F`, `Bm`) + escala de Dó maior.
+- Demonstração em áudio 100% offline em toda lição (palheta de gaita e corda de nylon) e **prova final exigindo ≥ 80%** para avançar.
+
+### Fase 4 — Músicas e Prática
+- Importação em texto simples suportando **cifras estilo Cifra Club** (acima da letra e inline), **tablaturas de gaita** (`+4 -4 +5` / `4 -4 5` / bends) e **tablaturas de violão em 6 linhas** (`e|---0---|`).
+- **Modo Espera** (só avança ao acertar a nota/acorde esperado), modo contínuo por BPM, **velocidade ajustável** (`50%–115%`) e **Loop A–B**.
+- Biblioteca inicial exclusivamente de **domínio público**: *Oh! Susanna*, *Ode to Joy*, *Amazing Grace*, *Greensleeves* e *Atirei o Pau no Gato*.
+
+### Fase 5 — Progresso, Revisão Automática, Backup e Obsidian
+- **Meta diária** configurável (`10–45 min/dia`), sequência (`streak`), lições concluídas e histórico completo em **IndexedDB (Dexie.js)**.
+- **Fila determinística de revisão automática** priorizando os erros mais frequentes e recentes, com sessão prática no microfone que reduz o contador ao acertar.
+- **Backup e restauração completa em JSON** (versionado e transacional) e exportação opcional do histórico em **Markdown com frontmatter YAML** (pronto para Obsidian).
 
 ---
 
@@ -26,8 +44,9 @@ PWA **100% offline-first** em **React, TypeScript, Vite e Tailwind CSS** para es
 ```bash
 npm install          # instala dependências
 npm run dev          # servidor local de desenvolvimento
-npm test             # executa testes sintéticos (pitch, bends, harmônicos, ruído, onsets, acordes)
+npm test             # executa testes automatizados (DSP, metrônomo, lições, parsers, backup/Obsidian)
 npm run typecheck    # verificação estática TypeScript
+npm run lint         # verificação Oxlint
 npm run build        # gera build de produção em dist/
 npm run preview      # testa o build de produção localmente
 ```
@@ -40,50 +59,31 @@ VITE_BASE_PATH=/tocar/ npm run build
 
 ---
 
-## Deploy HTTPS no GitHub Pages
+## Checklist Objetivo de Validação Real (Android + Computador)
 
-O workflow [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) roda automaticamente em todo push para `main`:
+### Fase 1 — Detector, Microfone e PWA Offline
+- [ ] Abrir `https://lawan1227.github.io/tocar/` no Chrome do Android, tocar em **Instalar** e reabrir pelo ícone na tela inicial (`standalone`).
+- [ ] Ativar o **Modo Avião**, fechar e reabrir o app: todas as abas, fontes e diagramas abrem normalmente.
+- [ ] Em **Detector**, ativar o microfone, fazer silêncio e tocar em **Calibrar Ruído (2,5s)**. Confirmar ausência de notas fantasmas em silêncio.
+- [ ] Gaita em Dó real: tocar `+1 (C4)` até `+10 (C7)`, testar equivalência `2↓ / 3↑` (`G4`), draw bends (`1, 2, 3, 4, 6`) e blow bends (`8, 9, 10`).
+- [ ] Violão de nylon destro real: tocar a 6ª corda solta (`E2 ~ 82,4 Hz`) suavemente e confirmar que não salta para `E3`. Testar acordes `C`, `Em`, `G`, `Am` e `D` no modo **Acorde Corda por Corda** e observar o aviso de confiança/incerteza no modo **Experimental**.
 
-1. Executa `npm ci`, `npm test` e `npm run typecheck`.
-2. Gera o build com `VITE_BASE_PATH=/<nome-do-repositorio>/`.
-3. Publica `dist/` no GitHub Pages (HTTPS obrigatório para o microfone no Android).
+### Fase 2 — Afinador e Metrônomo
+- [ ] No **Afinador**, testar **Ouvir referência** no violão e na gaita (áudio sintetizado offline) e afinar as 6 cordas soltas até marcar o check verde.
+- [ ] No **Metrônomo**, testar `2/4`, `3/4`, `4/4` e `6/8`, acentuação do 1º tempo, colcheias e **Tap Tempo** no pulso real.
 
-Para ativar após criar o repositório no GitHub:
-1. Vá em **Settings → Pages**.
-2. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-3. Acesse a URL HTTPS publicada pelo workflow no computador e no Chrome do Android.
+### Fase 3 — Teste de Nível e Lições
+- [ ] Testar **"Estou começando do zero"** e a **Avaliação prática** (independente em Gaita e Violão).
+- [ ] Abrir a **Lição 1** de cada instrumento, tocar **Ouvir demonstração**, fazer a **Prática Guiada** e testar a regra de **≥ 80%** na Prova Final (verificar que `< 80%` não desbloqueia a próxima).
+- [ ] No violão, abrir as lições **Batida de MPB** e **Batida de Sertanejo**, iniciar o guia visual `↓ ↑` e bater no ritmo para validar feedback *No tempo / Adiantado / Atrasado*.
+- [ ] Na gaita, abrir a lição **8 (Improviso Blues em Sol)**, soltar a base offline e tocar notas da escala blues.
 
----
+### Fase 4 — Músicas e Importador
+- [ ] Praticar *Oh! Susanna* (gaita), *Atirei o Pau no Gato* (cifra) e *Greensleeves* (tab 6 linhas) em **Modo Espera**.
+- [ ] Reduzir velocidade para `75%`, marcar **Loop A–B** e confirmar retorno automático ao ponto A.
+- [ ] Importar uma cifra própria estilo Cifra Club e uma tablatura de gaita sem sinal `+` (`4 -4 5`) e confirmar salvamento após recarregar o app.
 
-## Checklist Objetivo de Validação Real — Fase 1 (Celular Android + Computador)
-
-### 1. Instalação PWA e funcionamento offline
-- [ ] Abrir a URL **HTTPS** no Chrome do Android e confirmar que o botão **Instalar** (ou *Adicionar à tela inicial*) aparece.
-- [ ] Instalar o **Tocar**, abrir pelo ícone da tela inicial e confirmar tela cheia (`standalone`) sem barra de endereço.
-- [ ] Ativar o **Modo Avião** no celular, fechar e reabrir o app: interface, fontes e diagramas carregam normalmente e o cabeçalho indica *Modo offline ativo*.
-- [ ] Alternar tema **Escuro ↔ Claro**, mudar o rigor (**Fácil / Normal / Preciso**) e recarregar o app: preferências permanecem salvas (IndexedDB).
-
-### 2. Microfone e calibração de ruído ambiente
-- [ ] Tocar em **Ativar Microfone** e conceder permissão no Android e no computador.
-- [ ] Manter silêncio por 2,5s e tocar em **Calibrar Ruído (2,5s)**: barra chega a `100%`, mostra classificação (*Silencioso / Moderado / Ruidoso*) e posiciona a marca âmbar do gate acima do ruído de fundo.
-- [ ] Confirmar que, em silêncio após calibrar, nenhuma nota fantasma fica disparando na tela.
-- [ ] Validar visibilidade a distância (celular apoiado a ~1 m): nota (`C4 / Dó`), furo, seta e agulha de cents são fáceis de ler.
-
-### 3. Gaita diatônica de 10 furos em Dó (Richter)
-- [ ] Soprar notas limpas de `+1` (`C4`) até `+10` (`C7`): confirmar que `C7 (~2093 Hz)` aparece sem travar nem cair uma oitava abaixo.
-- [ ] Puxar notas limpas de `-1` (`D4`) até `-10` (`A6`) e conferir que a **barra visual dos 10 furos**, a **seta (`↑ / ↓`)**, a **tablatura (`+4` / `-4`)** e o **nome da nota (`C5 / Dó`)** batem com o que você tocou.
-- [ ] Testar a equivalência de **`G4 / Sol`**:
-  - Sem alvo fixo: app exibe indicação de equivalência **`2↓ / 3↑`**.
-  - Selecionando alvo **`-2`**: reconhece como **`-2`**.
-  - Selecionando alvo **`+3`**: reconhece como **`+3`**.
-- [ ] Testar draw bends reais nos furos **1, 2, 3, 4 e 6** (`-1'`, `-2'`, `-2''`, `-3'`, `-3''`, `-3'''`, `-4'`, `-6'`): confirmar leitura suave sem saltos bruscos de oitava.
-- [ ] Testar blow bends reais nos furos **8, 9 e 10** (`+8'`, `+9'`, `+10'`, `+10''`).
-- [ ] Testar erro proposital: selecionar alvo **`+4`** e puxar **`-4`** — feedback determinístico deve indicar **Errado** e orientar a **SOPRAR (↑)**.
-
-### 4. Violão de nylon para destro (E-A-D-G-B-e)
-- [ ] Tocar suavemente a **6ª corda solta (`E2 ~ 82,4 Hz`)** e segurar: confirmar que **não** salta para `E3 (~164,8 Hz)`.
-- [ ] Tocar as 6 cordas soltas em sequência (`6ª E2`, `5ª A2`, `4ª D3`, `3ª G3`, `2ª B3`, `1ª e4`) e conferir precisão em cents nos três modos (**Fácil / Normal / Preciso**).
-- [ ] Abrir **Acorde Corda por Corda**: conferir que o diagrama SVG está orientado para **destro** (`6ª E` à esquerda → `1ª e` à direita).
-- [ ] Testar acordes **`C`** (deve pular a 6ª corda abafada `×`), **`Em`**, **`G`**, **`Am`** e **`D`** corda por corda até confirmar *Acorde confirmado!*.
-- [ ] Abrir **Acorde Inteiro (Experimental)**: confirmar que o aviso âmbar de modo experimental aparece, testar acordes cheios e ruído/nota isolada para verificar que a confiança cai e o aviso de incerteza aparece.
-- [ ] Dar 4 a 6 batidas ou dedilhados regulares no violão: conferir se o contador **Ataques** incrementa uma vez por batida (sem disparo duplo) e estima o **BPM** aproximado.
+### Fase 5 — Progresso, Revisão, Backup e Obsidian
+- [ ] Verificar atualização da **Meta Diária** e do **Histórico** após concluir lições/músicas.
+- [ ] Abrir **Iniciar revisão** com erros registrados e validar redução da contagem ao acertar.
+- [ ] Baixar o **Backup JSON**, testar **Restaurar JSON** e baixar/copiar o **Markdown Obsidian** verificando o frontmatter YAML e as tabelas.

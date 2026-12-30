@@ -1,11 +1,10 @@
 import { AlertCircle, Mic, MicOff, RotateCcw } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { buildFreePlayFeedback, evaluateNoteAttempt } from '../audio/feedback.ts'
 import { getStrictnessConfig } from '../audio/strictness.ts'
-import type { CalibrationResult } from '../audio/types.ts'
+import type { CalibrationResult, InstrumentMode } from '../audio/types.ts'
+import type { UserSettings } from '../db/tocarDb.ts'
 import { useAudioEngine, type GuitarSubMode } from '../hooks/useAudioEngine.ts'
-import { usePwaStatus } from '../hooks/usePwaStatus.ts'
-import { useSettings } from '../hooks/useSettings.ts'
 import { GUITAR_CHORDS, getGuitarChordById } from '../music/chords.ts'
 import { getGuitarString } from '../music/guitar.ts'
 import { getHarmonicaPositionByTab } from '../music/harmonica.ts'
@@ -18,15 +17,20 @@ import { GuitarStringStrip } from './GuitarStringStrip.tsx'
 import { HarmonicaBar } from './HarmonicaBar.tsx'
 import { OnsetPulseBar } from './OnsetPulseBar.tsx'
 import { SignalGateMeter } from './SignalGateMeter.tsx'
-import { StudioHeader } from './StudioHeader.tsx'
 
 const QUICK_HARMONICA_TARGETS = ['+4', '-4', '-2', '+3', "-2'", "-2''", "-3'", "-4'", "+8'", "+10'"]
 
-export function DetectorStudio() {
-  const { settings, toggleTheme, setStrictness, setInstrument, saveNoiseCalibration } =
-    useSettings()
-  const pwa = usePwaStatus()
+interface DetectorStudioProps {
+  settings: UserSettings
+  onChangeInstrument: (instrument: InstrumentMode) => void
+  onCalibrated: (result: CalibrationResult) => void
+}
 
+export function DetectorStudio({
+  settings,
+  onChangeInstrument: setInstrument,
+  onCalibrated: handleCalibrated,
+}: DetectorStudioProps) {
   const [harmonicaTargetTab, setHarmonicaTargetTab] = useState<string | null>(null)
   const [guitarSubMode, setGuitarSubMode] = useState<GuitarSubMode>('note')
   const [guitarTargetString, setGuitarTargetString] = useState<6 | 5 | 4 | 3 | 2 | 1 | null>(
@@ -37,17 +41,6 @@ export function DetectorStudio() {
   const activeChord = useMemo(
     () => getGuitarChordById(selectedChordId) ?? GUITAR_CHORDS[0],
     [selectedChordId],
-  )
-
-  const handleCalibrated = useCallback(
-    (result: CalibrationResult) => {
-      saveNoiseCalibration(
-        result.noiseFloorRms,
-        result.noiseGateThresholdRms,
-        result.calibratedAt,
-      )
-    },
-    [saveNoiseCalibration],
   )
 
   const engine = useAudioEngine({
@@ -162,21 +155,7 @@ export function DetectorStudio() {
   const isTargetPreviewOnly = !activeFrame && (harmonicaTargetPos || guitarTargetStringDef)
 
   return (
-    <div className="min-h-screen bg-(--bg) text-(--ink)">
-      <StudioHeader
-        theme={settings.theme}
-        strictness={settings.strictness}
-        isOnline={pwa.isOnline}
-        offlineReady={pwa.offlineReady}
-        canInstall={pwa.canInstall}
-        onToggleTheme={toggleTheme}
-        onChangeStrictness={setStrictness}
-        onInstall={() => {
-          void pwa.promptInstall()
-        }}
-      />
-
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+    <div className="space-y-5">
         {/* Barra superior de instrumento + botão principal de microfone */}
         <section className="flex flex-wrap items-center justify-between gap-3">
           <div
@@ -610,7 +589,6 @@ export function DetectorStudio() {
             </div>
           </div>
         </div>
-      </main>
     </div>
   )
 }
